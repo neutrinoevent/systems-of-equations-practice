@@ -1,0 +1,130 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+
+require('../src/banks.js');
+require('../src/math.js');
+require('../src/generators/foundations.js');
+require('../src/generators/systems.js');
+require('../src/generators/word-problems.js');
+require('../src/generators/index.js');
+
+const { generate, levels, skills, check } = globalThis.SATMath;
+
+function seeded(seed) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+}
+
+function numeric(value) {
+  const [numerator, denominator = '1'] = value.split('/');
+  return Number(numerator) / Number(denominator);
+}
+
+function evaluate(expression, bindings) {
+  const terms = expression.replaceAll('−', '-').replaceAll(' ', '').match(/[+-]?\d*[a-z]?/g).filter(Boolean);
+  return terms.reduce((sum, term) => {
+    const variable = term.match(/[a-z]$/)?.[0];
+    if (!variable) return sum + Number(term);
+    const prefix = term.slice(0, -1);
+    const coefficient = prefix === '' || prefix === '+' ? 1 : prefix === '-' ? -1 : Number(prefix);
+    return sum + coefficient * bindings[variable];
+  }, 0);
+}
+
+function satisfies(equations, bindings) {
+  for (const equation of equations) {
+    const [left, right] = equation.split(' = ');
+    assert.ok(Math.abs(evaluate(left, bindings) - evaluate(right, bindings)) < 1e-9, equation);
+  }
+}
+
+for (const skill of skills) {
+  test(`${skill.title} generates valid, varied problems at every level`, () => {
+    for (const level of levels.keys()) {
+      const rng = seeded(7361 + level);
+      const variants = new Set();
+      for (let i = 0; i < 250; i++) {
+        const problem = generate(skill.id, level, rng);
+        const { answer, equations, context } = problem;
+        variants.add((equations ?? context).join(' | '));
+        assert.ok(problem.hint && problem.steps.length >= 2);
+        if (answer.type === 'choice') {
+          assert.ok(answer.choices.includes(answer.value));
+          assert.deepEqual(check(answer, [answer.value]), { correct: true });
+          const [first, second] = equations;
+          const [x, y] = first.match(/[a-z]/g);
+          const a = evaluate(first.split(' = ')[0], { [x]: 1, [y]: 0 });
+          const b = evaluate(first.split(' = ')[0], { [x]: 0, [y]: 1 });
+          const c = evaluate(second.split(' = ')[0], { [x]: 1, [y]: 0 });
+          const d = evaluate(second.split(' = ')[0], { [x]: 0, [y]: 1 });
+          const right1 = evaluate(first.split(' = ')[1], {});
+          const right2 = evaluate(second.split(' = ')[1], {});
+          assert.equal(answer.value, a * d !== b * c ? 'One solution'
+            : right1 * c === right2 * a ? 'Infinitely many solutions' : 'No solution');
+        } else if (answer.type === 'expression') {
+          const [coefficient, constant] = answer.values;
+          const match = equations[0].match(/^(.+?)\((.+?)\)(.*)$/);
+          for (const value of [-3, 0, 5]) {
+            const bindings = { [answer.variable]: value };
+            const expanded = evaluate(match[1], bindings) * evaluate(match[2], bindings) + evaluate(match[3], bindings);
+            assert.equal(expanded, numeric(coefficient) * value + numeric(constant));
+          }
+        } else {
+          assert.deepEqual(check(answer, answer.values), { correct: true });
+          if (skill.id === 'solution-count') {
+            const [first, second] = equations;
+            const [x, y] = first.match(/[a-z]/g);
+            const yTerm = answer.labels[0] + y;
+            const [firstLeft, firstRight] = first.split(' = ');
+            const coefficient = Number(answer.values[0]);
+            const replacement = `${coefficient < 0 ? ' − ' : ' + '}${Math.abs(coefficient)}${y}`;
+            const [secondLeft, secondRight] = second.replace(` + ${yTerm}`, replacement).split(' = ');
+            const a = evaluate(firstLeft, { [x]: 1, [y]: 0 });
+            const c = evaluate(secondLeft, { [x]: 1, [y]: 0 });
+            const b = evaluate(firstLeft, { [x]: 0, [y]: 1 });
+            const d = evaluate(secondLeft, { [x]: 0, [y]: 1 });
+            assert.equal(a * d, b * c);
+            const sameLine = evaluate(firstRight, {}) * c === evaluate(secondRight, {}) * a;
+            assert.equal(sameLine, problem.prompt.includes('infinitely many'));
+          } else if (equations) {
+            satisfies(equations, Object.fromEntries(answer.labels.map((label, index) => [label, numeric(answer.values[index])])));
+          } else if (answer.suffix === 'dollars') {
+            const [price1, price2] = answer.values.map(Number);
+            for (const sentence of context) {
+              const [quantity1, quantity2, total] = sentence.match(/\d+/g).map(Number);
+              assert.equal(quantity1 * price1 + quantity2 * price2, total);
+            }
+          } else {
+            const [price1, price2] = context[0].match(/\d+(?:\.\d+)?/g).map(Number);
+            const [count, revenue] = context[1].match(/\d+(?:\.\d+)?/g).map(Number);
+            const [first, second] = answer.values.map(Number);
+            assert.equal(first + second, count);
+            assert.equal(first * price1 + second * price2, revenue);
+          }
+        }
+      }
+      assert.ok(variants.size > 45);
+    }
+  });
+}
+
+test('number answers accept equivalent fractions and decimals exactly', () => {
+  const answer = { type: 'number', values: ['-3/4', '2'] };
+  assert.deepEqual(check(answer, ['−.750', '+4/2']), { correct: true });
+  assert.deepEqual(check(answer, ['3/-4', '2.']), { correct: true });
+  assert.deepEqual(check(answer, ['-0.75000000001', '2']), { correct: false });
+  assert.ok(check(answer, ['1/0', '2']).error);
+  assert.ok(check(answer, ['3 dollars', '2']).error);
+});
+
+test('simplified answers accept reordered terms and require distribution and collection', () => {
+  const answer = { type: 'expression', variable: 'm', values: ['-3', '2'] };
+  assert.deepEqual(check(answer, ['2 − 3m']), { correct: true });
+  assert.deepEqual(check(answer, ['-6/2*m+2']), { correct: true });
+  assert.deepEqual(check(answer, ['-3m']), { correct: false });
+  assert.ok(check(answer, ['-(3m-2)']).error);
+  assert.ok(check(answer, ['-2m-m+2']).error);
+  assert.ok(check(answer, ['*m']).error);
+});
