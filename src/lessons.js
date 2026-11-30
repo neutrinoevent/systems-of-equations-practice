@@ -10,6 +10,11 @@
       example: ['7p − 4 = 3p + 8', '4p − 4 = 8', '4p = 12', 'p = 3'],
       takeaway: 'Subtract 3p from both sides, add 4 to both sides, then divide by 4.',
     },
+    'equation-steps': {
+      idea: 'Choose a move that removes a term and preserves equality. When you add or subtract, apply the same move to both sides.',
+      example: ['5n + 3 = 2n + 15', '5n + 3 − 2n = 2n + 15 − 2n', '3n + 3 = 15'],
+      takeaway: 'Subtracting 2n from both sides cancels it on the right and leaves 3n on the left. You can test whether two equations are equivalent by checking that they have the same solution.',
+    },
     substitution: {
       idea: 'Use substitution when one equation already gives a variable in terms of the other.',
       example: ['r = 2s + 1', 'r + s = 10', '(2s + 1) + s = 10', 's = 3, r = 7'],

@@ -86,7 +86,7 @@
         if (coefficient) return null;
         const prefix = part.slice(0, -variable.length).trim();
         const factor = prefix.replace(/\s*[*·]$/, '');
-        if (factor !== prefix && !/\d$/.test(factor)) return null;
+        if (factor !== prefix && !/\d/.test(factor)) return null;
         coefficient = readNumber(factor === '' || factor === '+' || factor === '-' ? `${factor}1` : factor);
         if (!coefficient) return null;
       } else {

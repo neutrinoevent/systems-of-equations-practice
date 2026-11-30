@@ -40,6 +40,15 @@ function satisfies(equations, bindings) {
   }
 }
 
+function equationDifference(line, bindings) {
+  const [left, right] = line.split(' = ');
+  const group = left.match(/^(.+?)\((.+?)\)$/);
+  const total = group
+    ? evaluate(group[1], bindings) * evaluate(group[2], bindings)
+    : evaluate(left, bindings);
+  return total - evaluate(right, bindings);
+}
+
 for (const skill of skills) {
   test(`${skill.title} generates valid, varied problems at every level`, () => {
     for (const level of levels.keys()) {
@@ -52,7 +61,17 @@ for (const skill of skills) {
         assert.ok(problem.hint && problem.steps.length >= 2);
         if (answer.type === 'choice') {
           assert.ok(answer.choices.includes(answer.value));
+          assert.equal(new Set(answer.choices).size, answer.choices.length);
           assert.deepEqual(check(answer, [answer.value]), { correct: true });
+          if (skill.id === 'equation-steps') {
+            const [equation] = equations;
+            const variable = equation.match(/[a-z]/)[0];
+            const offset = equationDifference(equation, { [variable]: 0 });
+            const slope = equationDifference(equation, { [variable]: 1 }) - offset;
+            const root = -offset / slope;
+            assert.deepEqual(answer.choices.filter(choice => equationDifference(choice, { [variable]: root }) === 0), [answer.value]);
+            continue;
+          }
           const [first, second] = equations;
           const [x, y] = first.match(/[a-z]/g);
           const a = evaluate(first.split(' = ')[0], { [x]: 1, [y]: 0 });

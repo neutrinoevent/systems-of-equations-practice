@@ -53,5 +53,60 @@
     };
   }
 
-  Object.assign(SATMath, { expressions, linearEquations });
+  function equationSteps(rng, level) {
+    const v = pick(rng, variables);
+    const a = signed(rng, 2, 7);
+    const b = signed(rng, 1, 9);
+    const root = signed(rng, 1, 8);
+    const left = (coefficient, constant) => linear([[coefficient, v], [constant]]);
+    const line = (coefficient, constant, total) => `${left(coefficient, constant)} = ${pretty(total)}`;
+    let prompt, original, correct, distractors, hint, steps;
+
+    if (level === 0) {
+      const target = a * root;
+      const total = target + b;
+      const operation = b > 0 ? `subtract ${b} from` : `add ${-b} to`;
+      original = line(a, b, total);
+      prompt = `Which equation results when you ${operation} both sides?`;
+      correct = line(a, 0, target);
+      distractors = [line(a, 0, total), line(a, 0, total + b), line(a, 0, target - b)];
+      hint = 'Apply the same operation to the numbers on both sides of the equal sign.';
+      steps = [
+        `To cancel ${pretty(b)} on the left, ${operation} both sides. The left side becomes ${term(a, v)}.`,
+        `The same operation changes ${pretty(total)} on the right to ${pretty(target)}, giving ${correct}.`,
+      ];
+    } else if (level === 1) {
+      const total = a * (root + b);
+      original = `${pretty(a)}(${left(1, b)}) = ${pretty(total)}`;
+      prompt = 'Which equation results from distributing the factor on the left?';
+      correct = line(a, a * b, total);
+      distractors = [line(a, b, total), line(a, -a * b, total), line(1, a * b, total)];
+      hint = `Multiply ${pretty(a)} by each term in the parentheses. Pay attention to the sign of each product.`;
+      steps = [
+        `Multiplying ${v} by ${pretty(a)} gives ${term(a, v)}. Multiplying ${pretty(b)} by ${pretty(a)} gives ${pretty(a * b)}.`,
+        `Write the two products on the left and keep the right side as it is. This gives ${correct}.`,
+      ];
+    } else {
+      const c = pick(rng, [-5, -3, -2, 2, 3, 5].filter(value => value !== a));
+      const total = (a - c) * root + b;
+      original = `${left(a, b)} = ${left(c, total)}`;
+      prompt = 'Which equation removes the variable term on the right while keeping the equation balanced?';
+      correct = line(a - c, b, total);
+      distractors = [line(a + c, b, total), line(a, b, total), line(a - c, b, total - c)];
+      hint = `Subtract ${term(c, v)} from both sides. Combine the variable terms on the left.`;
+      steps = [
+        `Subtract ${term(c, v)} from both sides. The variable terms cancel on the right, leaving ${pretty(total)}.`,
+        `On the left, ${pretty(a)} − (${pretty(c)}) = ${pretty(a - c)}, so the equation becomes ${correct}.`,
+      ];
+    }
+
+    const choices = [correct, ...distractors];
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = integer(rng, 0, i);
+      [choices[i], choices[j]] = [choices[j], choices[i]];
+    }
+    return { prompt, equations: [original], answer: { type: 'choice', choices, value: correct }, hint, steps };
+  }
+
+  Object.assign(SATMath, { expressions, linearEquations, equationSteps });
 })();
