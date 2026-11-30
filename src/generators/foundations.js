@@ -1,5 +1,5 @@
 (() => {
-  const { variables, pick, integer, signed, term, linear, pretty, fraction } = SATMath;
+  const { variables, pick, integer, signed, term, linear, pretty, fraction, shuffle } = SATMath;
 
   function expressions(rng, level) {
     const v = pick(rng, variables);
@@ -100,11 +100,7 @@
       ];
     }
 
-    const choices = [correct, ...distractors];
-    for (let i = choices.length - 1; i > 0; i--) {
-      const j = integer(rng, 0, i);
-      [choices[i], choices[j]] = [choices[j], choices[i]];
-    }
+    const choices = shuffle(rng, [correct, ...distractors]);
     return { prompt, equations: [original], answer: { type: 'choice', choices, value: correct }, hint, steps };
   }
 

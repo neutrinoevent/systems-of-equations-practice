@@ -35,5 +35,20 @@
       example: ['2c + 3p = 18', '2c + 5p = 26'],
       takeaway: 'If c is the price of a cocoa and p the price of a plushie, subtract the first purchase from the second. The two extra plushies cost $8, so p = 4. Substituting gives c = 3.',
     },
+    slope: {
+      idea: 'Slope measures how much the vertical coordinate changes per unit of horizontal change. Pick two points on the line and subtract their coordinates in the same order.',
+      example: ['Points (−2, 4) and (2, 1)', 'Change in y = 1 − 4 = −3', 'Change in x = 2 − (−2) = 4', 'Slope = −3/4'],
+      takeaway: 'The line drops three units for every four units you move to the right. That produces a negative slope.',
+    },
+    'linear-models': {
+      idea: 'In a linear model, the constant is the starting value and the coefficient of the input is the rate of change.',
+      example: ['w = 90 − 6t', 'Start with 90 liters at t = 0.', 'Lose 6 liters each minute.'],
+      takeaway: 'If w measures water in liters and t measures time in minutes, the slope has units of liters per minute. The intercept has units of liters.',
+    },
+    inequalities: {
+      idea: 'Isolate the variable as you would in an equation. Reverse the direction when multiplying or dividing both sides by a negative number.',
+      example: ['−3n + 5 ≤ 14', '−3n ≤ 9', 'n ≥ −3'],
+      takeaway: 'Dividing by −3 reverses ≤ to ≥. Now n = −3 and every larger value satisfy the original inequality.',
+    },
   };
 })();

@@ -12,6 +12,15 @@
     return [first, pick(rng, values.filter(value => value !== first))];
   }
 
+  function shuffle(rng, values) {
+    const shuffled = [...values];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = integer(rng, 0, i);
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
   function signed(rng, min, max) {
     return integer(rng, min, max) * pick(rng, [-1, 1]);
   }
@@ -98,6 +107,24 @@
     return [coefficient ?? [0n, 1n], constant ?? [0n, 1n]];
   }
 
+  const reverseComparison = { '<': '>', '≤': '≥', '>': '<', '≥': '≤' };
+
+  function checkInequality(answer, input) {
+    const match = input.trim().toLowerCase().match(/^(.+?)\s*(<=|>=|[<>≤≥])\s*(.+)$/);
+    const error = { error: `Enter an inequality like ${answer.variable} >= -3/2, using <, <=, >, or >=.` };
+    if (!match) return error;
+
+    const [, left, operator, right] = match;
+    const comparison = operator === '<=' ? '≤' : operator === '>=' ? '≥' : operator;
+    const variableOnLeft = left.trim() === answer.variable;
+    if (!variableOnLeft && right.trim() !== answer.variable) return error;
+
+    const boundary = readNumber(variableOnLeft ? right : left);
+    if (!boundary) return error;
+    const oriented = variableOnLeft ? comparison : reverseComparison[comparison];
+    return { correct: oriented === answer.comparison && equals(boundary, answer.value) };
+  }
+
   function check(answer, inputs) {
     if (answer.type === 'choice') {
       return inputs[0] ? { correct: inputs[0] === answer.value } : { error: 'Choose an answer to continue.' };
@@ -107,11 +134,12 @@
       if (!terms) return { error: 'Enter a simplified expression with at most one variable term and one constant.' };
       return { correct: terms.every((value, index) => equals(value, answer.values[index])) };
     }
+    if (answer.type === 'inequality') return checkInequality(answer, inputs[0]);
 
     const values = inputs.map(readNumber);
     if (values.some(value => !value)) return { error: 'Enter a number in each box. Integers, fractions, and exact decimals work.' };
     return { correct: values.every((value, index) => equals(value, answer.values[index])) };
   }
 
-  Object.assign(globalThis.SATMath, { integer, pick, distinctPair, signed, fraction, pretty, term, linear, equation, check });
+  Object.assign(globalThis.SATMath, { integer, pick, distinctPair, shuffle, signed, fraction, pretty, term, linear, equation, reverseComparison, check });
 })();

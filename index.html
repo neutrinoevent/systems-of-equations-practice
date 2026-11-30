@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practice SAT math with generated algebra and systems of equations problems, hints, and worked solutions.">
+  <meta name="description" content="Practice SAT math with generated algebra, systems of equations, and linear relationships problems, hints, and worked solutions.">
   <title>SAT Math Trainer</title>
   <link rel="stylesheet" href="src/styles.css">
   <script defer src="src/banks.js"></script>
@@ -11,9 +11,11 @@
   <script defer src="src/generators/foundations.js"></script>
   <script defer src="src/generators/systems.js"></script>
   <script defer src="src/generators/word-problems.js"></script>
+  <script defer src="src/generators/linear-relationships.js"></script>
   <script defer src="src/generators/index.js"></script>
   <script defer src="src/lessons.js"></script>
   <script defer src="src/progress.js"></script>
+  <script defer src="src/line-graph.js"></script>
   <script defer src="src/app.js"></script>
 </head>
 <body>
@@ -59,7 +61,7 @@
         <div class="page-heading practice-heading">
           <div>
             <h1 id="practice-heading" tabindex="-1">Algebra practice</h1>
-            <p>Build fluency with linear equations and systems.</p>
+            <p>Build fluency with equations, systems, and linear relationships.</p>
           </div>
           <label class="difficulty-label">
             <span>Difficulty</span>
@@ -76,6 +78,12 @@
           <h2 id="question-heading" tabindex="-1"></h2>
           <div id="equation-panel" class="equation-panel" hidden>
             <div id="equations" class="equations"></div>
+          </div>
+          <div id="graph-panel" class="graph-panel" hidden>
+            <canvas id="line-graph" role="img"></canvas>
+          </div>
+          <div id="question-table-panel" class="question-table-panel" hidden>
+            <table id="question-table" class="question-table"></table>
           </div>
           <div id="hint-panel" class="help-panel" hidden>
             <h3>Hint</h3>

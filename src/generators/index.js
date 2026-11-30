@@ -8,6 +8,9 @@
     { id: 'elimination', group: 'Systems of equations', title: 'Elimination', generate: SATMath.elimination },
     { id: 'solution-count', group: 'Systems of equations', title: 'Number of solutions', generate: SATMath.solutionCount },
     { id: 'word-problems', group: 'Systems of equations', title: 'Word problems', generate: SATMath.wordProblems },
+    { id: 'slope', group: 'Linear relationships', title: 'Slope from graphs and tables', generate: SATMath.slope },
+    { id: 'linear-models', group: 'Linear relationships', title: 'Interpret linear models', generate: SATMath.linearModels },
+    { id: 'inequalities', group: 'Linear relationships', title: 'Solve linear inequalities', generate: SATMath.inequalities },
   ];
 
   function generate(scope, level, rng = Math.random) {

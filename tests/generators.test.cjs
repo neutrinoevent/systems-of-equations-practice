@@ -6,6 +6,7 @@ require('../src/math.js');
 require('../src/generators/foundations.js');
 require('../src/generators/systems.js');
 require('../src/generators/word-problems.js');
+require('../src/generators/linear-relationships.js');
 require('../src/generators/index.js');
 
 const { generate, levels, skills, check } = globalThis.SATMath;
@@ -56,9 +57,54 @@ for (const skill of skills) {
       const variants = new Set();
       for (let i = 0; i < 250; i++) {
         const problem = generate(skill.id, level, rng);
-        const { answer, equations, context } = problem;
-        variants.add((equations ?? context).join(' | '));
+        const { answer, equations, context, graph, table, prompt } = problem;
+        variants.add(JSON.stringify([equations, context, graph, table]));
         assert.ok(problem.hint && problem.steps.length >= 2);
+        if (skill.id === 'slope') {
+          const [first, ...otherPoints] = graph?.points ?? table.rows;
+          for (const [x, y] of otherPoints) {
+            assert.ok(x > first[0]);
+            assert.equal(numeric(answer.values[0]), (y - first[1]) / (x - first[0]));
+          }
+          if (graph) assert.ok(graph.points.flat().every(coordinate => Math.abs(coordinate) <= 5));
+          assert.deepEqual(check(answer, answer.values), { correct: true });
+          continue;
+        }
+        if (skill.id === 'linear-models') {
+          const [, rateText, interceptText] = equations[0].replaceAll('−', '-').match(/= (-?\d+)[a-z] \+ (\d+)$/);
+          const rate = Number(rateText);
+          const intercept = Number(interceptText);
+          if (answer.type === 'choice') {
+            const asked = Number(prompt.replace('−', '-').match(/-?\d+/)[0]);
+            const wording = asked === intercept ? `The starting value is ${intercept} `
+              : `${rate < 0 ? 'decreases' : 'increases'} by ${Math.abs(rate)} `;
+            assert.ok(answer.value.includes(wording));
+            assert.deepEqual(answer.choices.filter(choice => choice.includes(wording)), [answer.value]);
+          } else {
+            const goal = Number(prompt.match(/ is (\d+) /)[1]);
+            assert.ok(goal > 0);
+            assert.equal(goal, intercept + rate * numeric(answer.values[0]));
+            assert.deepEqual(check(answer, answer.values), { correct: true });
+          }
+          continue;
+        }
+        if (skill.id === 'inequalities') {
+          const [, left, comparison, right] = equations[0].match(/^(.*) ([<>≤≥]) (.*)$/);
+          const at = (expression, value) => evaluate(expression, { [answer.variable]: value });
+          const constant = at(left, 0) - at(right, 0);
+          const coefficient = at(left, 1) - at(right, 1) - constant;
+          const [numerator, denominator = 1] = answer.value.split('/').map(Number);
+          assert.equal(coefficient * numerator + constant * denominator, 0);
+          const relation = {
+            '<': value => value < 0, '≤': value => value <= 0,
+            '>': value => value > 0, '≥': value => value >= 0,
+          };
+          for (const offset of [-1, 0, 1]) {
+            assert.equal(relation[comparison](coefficient * offset), relation[answer.comparison](offset));
+          }
+          assert.deepEqual(check(answer, [`${answer.variable} ${answer.comparison} ${answer.value}`]), { correct: true });
+          continue;
+        }
         if (answer.type === 'choice') {
           assert.ok(answer.choices.includes(answer.value));
           assert.equal(new Set(answer.choices).size, answer.choices.length);
@@ -146,4 +192,17 @@ test('simplified answers accept reordered terms and require distribution and col
   assert.ok(check(answer, ['-(3m-2)']).error);
   assert.ok(check(answer, ['-2m-m+2']).error);
   assert.ok(check(answer, ['*m']).error);
+});
+
+test('inequality answers preserve the boundary, direction, and strictness', () => {
+  const answer = { type: 'inequality', variable: 'r', comparison: '≥', value: '-3/4' };
+  for (const input of ['r >= -0.75', 'r≥−3/4', '-6/8 <= R']) {
+    assert.deepEqual(check(answer, [input]), { correct: true });
+  }
+  for (const input of ['r < -3/4', 'r > -3/4', 'r >= -.74']) {
+    assert.deepEqual(check(answer, [input]), { correct: false });
+  }
+  for (const input of ['1 < r < 5', 'r >= 1/0', 'r>=r', 'q >= -3/4', '']) {
+    assert.ok(check(answer, [input]).error);
+  }
 });

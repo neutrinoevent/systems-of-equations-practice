@@ -1,6 +1,6 @@
 # SAT Math Trainer
 
-An offline browser trainer by **Alexander Nichols, Old Dominion University**. The first module builds fluency with linear equations and systems through generated problems, hints, and worked solutions.
+An offline browser trainer by **Alexander Nichols, Old Dominion University**. Practice algebra foundations, systems of equations, and linear relationships through generated problems, hints, and worked solutions.
 
 ## Start practicing on Windows or macOS
 
@@ -39,14 +39,18 @@ Open [the trainer in your browser](http://127.0.0.1:8000). Keep the terminal ope
 | Elimination | Add equations, sometimes after scaling one or both, to cancel a variable. |
 | Number of solutions | Recognize intersecting, parallel, and identical lines. At Stretch level, find a parameter that produces a requested result. |
 | Word problems | Model purchases and ticket sales with systems and interpret what the solutions mean. |
+| Slope from graphs and tables | Calculate rise over run from plotted points and tables, including negative and fractional slopes. |
+| Interpret linear models | Explain the starting value and rate of change with units, then use the model to solve for an input. |
+| Solve linear inequalities | Isolate the variable, including cases where dividing by a negative reverses the inequality. |
 
 - Choose a skill or **Mixed practice**. Start with **Foundations**, then try **Standard** and **Stretch**.
 - Open **Learn** for a worked example of each method. In **Practice**, use **Hint** to get a starting point and **Show solution** to see the full reasoning.
 - Enter a value in each labeled box. For example, `-3/4` and `-0.75` are equivalent. Use a fraction for repeating decimals. For expressions, type one variable term and one constant at most, such as `-3m + 2`.
+- For inequalities, enter the full solution, such as `n >= -3`.
 - **Progress** tracks questions worked, questions solved, revealed solutions, and streaks. First-try accuracy counts answers you get right on the first check without opening a hint. A revealed solution counts as a worked question. Skipping a question before checking or revealing it leaves your stats as they were.
 - Progress stays in your browser profile. If the browser blocks local storage, you can still practice and track progress until you close or reload the page.
 
-The first module covers material from [College Board’s SAT Algebra domain](https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/algebra).
+The practice topics draw on [College Board’s SAT Algebra domain](https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/algebra).
 
 ## Development
 
@@ -56,11 +60,11 @@ The app uses plain HTML, CSS, and JavaScript. Open `index.html` to run it. With 
 node --test
 ```
 
-The tests independently check 5,250 seeded generated problems across all seven skills and three levels.
+The tests independently check 7,500 seeded generated problems across ten skills and three levels.
 
-To add a skill, implement its generator under `src/generators/` and register it in `src/generators/index.js`. Generators take a random-number function and a level index and return a prompt, equations or story context, an answer, a hint, and worked steps. Add the companion worked example in `src/lessons.js` and load any new generator script in `index.html` before the registry. The topic menu, mixed practice, and progress table use the registry.
+To add a skill, implement its generator under `src/generators/` and register it in `src/generators/index.js`. Generators take a random-number function and a level index and return a prompt, supporting material such as equations or a table, an answer, a hint, and worked steps. Add the companion worked example in `src/lessons.js` and load any new generator script in `index.html` before the registry. The topic menu, mixed practice, and progress table use the registry.
 
-The variable, shopping, and admissions banks are in `src/banks.js`. Noun entries carry both singular and plural forms, so new items can be mixed into existing templates.
+The variable, shopping, admissions, and linear model banks are in `src/banks.js`. Noun entries carry both singular and plural forms, so new items can be mixed into existing templates.
 
 ## License
 

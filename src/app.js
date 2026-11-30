@@ -1,5 +1,5 @@
 (() => {
-  const { skills, levels, lessons, generate, check, createProgress } = SATMath;
+  const { skills, levels, lessons, generate, check, createProgress, pretty, drawLineGraph } = SATMath;
   const byId = id => document.getElementById(id);
   const viewButtons = [...document.querySelectorAll('[data-view]')];
   const topics = byId('topics');
@@ -13,6 +13,8 @@
   const hintAction = byId('hint-action');
   const reveal = byId('reveal-action');
   const skip = byId('skip-action');
+  const theme = window.matchMedia('(prefers-color-scheme: dark)');
+  const graph = byId('line-graph');
   const lastQuestions = new Map();
   let scope = 'elimination';
   let questionNumber = 0;
@@ -72,7 +74,8 @@
     }
 
     const fields = element('div', '', 'answer-fields');
-    const labels = answer.type === 'expression' ? ['Simplified expression'] : answer.labels;
+    const labels = answer.type === 'expression' ? ['Simplified expression']
+      : answer.type === 'inequality' ? ['Solution inequality'] : answer.labels;
     for (const name of labels) {
       const field = element('label', '', 'answer-field');
       const label = answer.suffix ? `${name} (${answer.suffix})` : name;
@@ -90,7 +93,9 @@
     answerArea.append(fields);
     answerGuide.textContent = answer.type === 'expression'
       ? `Use ${answer.variable} as the variable. Enter one variable term and one constant at most.`
-      : 'Enter integers, fractions, or exact decimals.';
+      : answer.type === 'inequality'
+        ? `Use <, <=, >, or >=. For example, ${answer.variable} >= -3/2.`
+        : 'Enter integers, fractions, or exact decimals.';
     answerGuide.hidden = false;
   }
 
@@ -100,11 +105,28 @@
     hintAction.textContent = visible ? 'Hide hint' : 'Hint';
   }
 
+  function renderQuestionTable(data) {
+    byId('question-table-panel').hidden = !data;
+    const table = byId('question-table');
+    table.replaceChildren();
+    if (!data) return;
+    const header = table.createTHead().insertRow();
+    for (const label of data.headers) {
+      const cell = element('th', label);
+      cell.scope = 'col';
+      header.append(cell);
+    }
+    const body = table.createTBody();
+    for (const values of data.rows) {
+      body.insertRow().append(...values.map(value => element('td', pretty(value))));
+    }
+  }
+
   function startQuestion(focus = false) {
     let signature;
     for (let attempt = 0; attempt < 5; attempt++) {
       problem = generate(scope, Number(difficulty.value));
-      signature = (problem.equations ?? problem.context).join('\n');
+      signature = JSON.stringify([problem.equations, problem.context, problem.graph, problem.table]);
       if (signature !== lastQuestions.get(problem.skill.id)) break;
     }
     lastQuestions.set(problem.skill.id, signature);
@@ -122,6 +144,9 @@
     const equations = byId('equations');
     equations.replaceChildren(...(problem.equations ?? []).map(line => element('div', line)));
     equations.classList.toggle('system', Boolean(problem.system));
+    byId('graph-panel').hidden = !problem.graph;
+    if (problem.graph) drawLineGraph(graph, problem.graph);
+    renderQuestionTable(problem.table);
     byId('hint-text').textContent = problem.hint;
     showHint(false);
     hintAction.hidden = false;
@@ -157,6 +182,7 @@
 
   function finish(message, kind) {
     finished = true;
+    if (problem.graph) drawLineGraph(graph, problem.graph, true);
     for (const input of answerArea.querySelectorAll('input')) {
       if (input.type === 'radio') input.disabled = true;
       else input.readOnly = true;
@@ -231,6 +257,9 @@
     }
   });
   compactTopics.addEventListener('change', event => { topicPicker.open = !event.matches; });
+  theme.addEventListener('change', () => {
+    if (problem.graph) drawLineGraph(graph, problem.graph, finished);
+  });
   topicPicker.open = !compactTopics.matches;
   difficulty.replaceChildren(...levels.map((level, index) => new Option(level, index)));
   difficulty.addEventListener('change', () => startQuestion());
