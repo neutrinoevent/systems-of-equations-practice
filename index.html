@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice SAT math with generated algebra and systems of equations problems, hints, and worked solutions.">
+  <title>SAT Math Trainer</title>
+  <link rel="stylesheet" href="src/styles.css">
+  <script defer src="src/banks.js"></script>
+  <script defer src="src/math.js"></script>
+  <script defer src="src/generators/foundations.js"></script>
+  <script defer src="src/generators/systems.js"></script>
+  <script defer src="src/generators/word-problems.js"></script>
+  <script defer src="src/generators/index.js"></script>
+  <script defer src="src/lessons.js"></script>
+  <script defer src="src/progress.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">±</span>
+        <span>SAT Math Trainer</span>
+      </div>
+      <nav class="main-nav" aria-label="Trainer">
+        <button type="button" data-view="practice" aria-current="page">Practice</button>
+        <button type="button" data-view="learn">Learn</button>
+        <button type="button" data-view="progress">Progress</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page" tabindex="-1">
+    <div id="practice" class="workspace">
+      <aside class="practice-sidebar">
+        <nav id="topics" aria-label="Practice topics">
+          <details id="topic-picker" open>
+            <summary>Practice topics <span id="selected-topic"></span></summary>
+            <div class="topic-title">Practice topics</div>
+            <button type="button" class="topic" data-scope="mixed">Mixed practice</button>
+            <div id="skill-groups"></div>
+          </details>
+        </nav>
+        <section class="sidebar-stats" aria-label="Practice progress">
+          <div>
+            <span>First-try accuracy</span>
+            <strong id="sidebar-accuracy">—</strong>
+          </div>
+          <div>
+            <span>Current streak</span>
+            <strong id="sidebar-streak">0</strong>
+          </div>
+        </section>
+      </aside>
+
+      <section class="practice-content" aria-labelledby="practice-heading">
+        <div class="page-heading practice-heading">
+          <div>
+            <h1 id="practice-heading" tabindex="-1">Algebra practice</h1>
+            <p>Build fluency with linear equations and systems.</p>
+          </div>
+          <label class="difficulty-label">
+            <span>Difficulty</span>
+            <select id="difficulty"></select>
+          </label>
+        </div>
+
+        <article class="question-card" aria-labelledby="question-heading">
+          <div class="question-meta">
+            <span id="question-topic"></span>
+            <span id="question-number"></span>
+          </div>
+          <div id="question-context" class="question-context" hidden></div>
+          <h2 id="question-heading" tabindex="-1"></h2>
+          <div id="equation-panel" class="equation-panel" hidden>
+            <div id="equations" class="equations"></div>
+          </div>
+          <div id="hint-panel" class="help-panel" hidden>
+            <h3>Hint</h3>
+            <p id="hint-text"></p>
+          </div>
+          <form id="answer-form" novalidate>
+            <div id="answer-area"></div>
+            <p id="answer-guide" class="answer-guide" hidden></p>
+            <p id="feedback" class="feedback" role="status"></p>
+            <section id="solution-panel" class="help-panel solution-panel" aria-labelledby="solution-heading" hidden>
+              <h3 id="solution-heading">Worked solution</h3>
+              <ol id="solution-steps"></ol>
+            </section>
+            <div class="question-actions">
+              <button id="primary-action" class="button primary" type="submit">Check answer</button>
+              <button id="hint-action" class="button secondary" type="button" aria-controls="hint-panel" aria-expanded="false">Hint</button>
+              <button id="reveal-action" class="button quiet" type="button" aria-controls="solution-panel">Show solution</button>
+              <button id="skip-action" class="button quiet skip" type="button">Skip</button>
+            </div>
+          </form>
+        </article>
+      </section>
+    </div>
+
+    <section id="learn" class="wide-view" aria-labelledby="learn-heading" hidden>
+      <div class="page-heading">
+        <h1 id="learn-heading" tabindex="-1">Learn the methods</h1>
+        <p>Review a worked example before practicing the skill.</p>
+      </div>
+      <div id="lesson-list" class="lesson-grid"></div>
+      <p class="reference-link"><a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/algebra">College Board’s SAT algebra topics</a></p>
+    </section>
+
+    <section id="progress" class="wide-view" aria-labelledby="progress-heading" hidden>
+      <div class="page-heading">
+        <h1 id="progress-heading" tabindex="-1">Your progress</h1>
+        <p>Progress is stored in this browser.</p>
+      </div>
+      <div class="progress-summary">
+        <div><span>Questions worked</span><strong id="total-worked">0</strong></div>
+        <div><span>First-try accuracy</span><strong id="total-accuracy">—</strong></div>
+        <div><span>Best streak</span><strong id="best-streak">0</strong></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-heading">
+          <h2>Progress by skill</h2>
+          <p>First-try accuracy counts answers you get right on your first check without a hint.</p>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Skill statistics">
+          <table>
+            <thead><tr><th scope="col">Skill</th><th scope="col">Worked</th><th scope="col">Solved</th><th scope="col">Revealed</th><th scope="col">First try</th></tr></thead>
+            <tbody id="progress-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <noscript><p>Enable JavaScript in your browser to use the trainer.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <span>Alexander Nichols <span aria-hidden="true">·</span> Old Dominion University</span>
+    <a href="LICENSE">MIT License</a>
+  </footer>
+</body>
+</html>
