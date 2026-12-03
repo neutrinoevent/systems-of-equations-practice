@@ -9,7 +9,10 @@
   const answerArea = byId('answer-area');
   const answerGuide = byId('answer-guide');
   const feedback = byId('feedback');
+  const feedbackTitle = byId('feedback-title');
+  const feedbackDetail = byId('feedback-detail');
   const primary = byId('primary-action');
+  const similar = byId('similar-action');
   const hintAction = byId('hint-action');
   const reveal = byId('reveal-action');
   const skip = byId('skip-action');
@@ -122,11 +125,11 @@
     }
   }
 
-  function startQuestion(focus = false) {
+  function startQuestion({ focus = false, nextScope = scope } = {}) {
     let signature;
     for (let attempt = 0; attempt < 5; attempt++) {
-      problem = generate(scope, Number(difficulty.value));
-      signature = JSON.stringify([problem.equations, problem.context, problem.graph, problem.table]);
+      problem = generate(nextScope, Number(difficulty.value));
+      signature = JSON.stringify([problem.prompt, problem.equations, problem.context, problem.graph, problem.table]);
       if (signature !== lastQuestions.get(problem.skill.id)) break;
     }
     lastQuestions.set(problem.skill.id, signature);
@@ -152,10 +155,13 @@
     hintAction.hidden = false;
     reveal.hidden = false;
     skip.hidden = false;
+    similar.hidden = true;
     byId('solution-panel').hidden = true;
     byId('solution-steps').replaceChildren();
-    feedback.textContent = '';
+    feedbackTitle.textContent = '';
+    feedbackDetail.textContent = '';
     feedback.removeAttribute('data-kind');
+    answerArea.removeAttribute('data-result');
     primary.textContent = 'Check answer';
     renderAnswer(problem.answer);
     if (focus) byId('question-heading').focus();
@@ -175,25 +181,28 @@
     startQuestion();
   }
 
-  function showFeedback(text, kind) {
-    feedback.textContent = text;
+  function showFeedback(kind, title, detail = '') {
+    feedbackTitle.textContent = title;
+    feedbackDetail.textContent = detail;
     feedback.dataset.kind = kind;
   }
 
-  function finish(message, kind) {
+  function finish(message, kind, offerSimilar) {
     finished = true;
     if (problem.graph) drawLineGraph(graph, problem.graph, true);
     for (const input of answerArea.querySelectorAll('input')) {
       if (input.type === 'radio') input.disabled = true;
       else input.readOnly = true;
     }
-    showFeedback(message, kind);
+    showFeedback(kind, message);
+    if (kind === 'success') answerArea.dataset.result = 'correct';
     byId('solution-steps').replaceChildren(...problem.steps.map(step => element('li', step)));
     byId('solution-panel').hidden = false;
     hintAction.hidden = true;
     reveal.hidden = true;
     skip.hidden = true;
-    primary.textContent = 'Next question';
+    similar.hidden = !offerSimilar || scope === problem.skill.id;
+    primary.textContent = offerSimilar && similar.hidden ? 'Try a similar question' : 'Next question';
     primary.focus({ preventScroll: true });
   }
 
@@ -263,7 +272,8 @@
   topicPicker.open = !compactTopics.matches;
   difficulty.replaceChildren(...levels.map((level, index) => new Option(level, index)));
   difficulty.addEventListener('change', () => startQuestion());
-  skip.addEventListener('click', () => startQuestion(true));
+  skip.addEventListener('click', () => startQuestion({ focus: true }));
+  similar.addEventListener('click', () => startQuestion({ focus: true, nextScope: problem.skill.id }));
   hintAction.addEventListener('click', () => {
     usedHint = true;
     showHint(byId('hint-panel').hidden);
@@ -271,13 +281,13 @@
   reveal.addEventListener('click', () => {
     progress.record(problem.skill.id, { first: firstCheck, outcome: 'revealed' });
     renderProgress();
-    finish('Solution revealed.', 'note');
+    finish('Solution ready to review.', 'review', true);
   });
 
   byId('answer-form').addEventListener('submit', event => {
     event.preventDefault();
     if (finished) {
-      startQuestion(true);
+      startQuestion({ focus: true });
       return;
     }
     const inputs = [...answerArea.querySelectorAll('input')];
@@ -286,10 +296,11 @@
       : inputs.map(input => input.value);
     const result = check(problem.answer, values);
     if (result.error) {
-      showFeedback(result.error, 'error');
+      showFeedback('format', 'Check your entry.', result.error);
       inputs[0].focus();
       return;
     }
+    const revised = !firstCheck;
     progress.record(problem.skill.id, {
       first: firstCheck,
       firstTry: result.correct && !usedHint,
@@ -298,9 +309,10 @@
     firstCheck = false;
     renderProgress();
     if (result.correct) {
-      finish('Correct.', 'success');
+      const message = revised ? 'Correct after a retry.' : usedHint ? 'Correct with a hint.' : 'Correct on the first check.';
+      finish(message, 'success', revised || usedHint);
     } else {
-      showFeedback('That answer doesn’t match. Check your work and try again.', 'error');
+      showFeedback('retry', 'Try again.', lessons[problem.skill.id].retry);
     }
   });
 

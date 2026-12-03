@@ -48,6 +48,7 @@ Open [the trainer in your browser](http://127.0.0.1:8000). Keep the terminal ope
 
 - Choose a skill or **Mixed practice**. Start with **Foundations**, then try **Standard** and **Stretch**.
 - Open **Learn** for a worked example of each method. In **Practice**, use **Hint** to get a starting point and **Show solution** to see the full reasoning.
+- If an answer needs another try, the trainer gives a check specific to the skill. After a retry, hint, or worked solution, choose **Try a similar question** to practice the same idea with fresh numbers.
 - Enter a value in each labeled box. For example, `-3/4` and `-0.75` are equivalent. Use a fraction for repeating decimals. For expressions, type one variable term and one constant at most, such as `-3m + 2`.
 - For inequalities, enter the full solution, such as `n >= -3`.
 - **Progress** tracks questions worked, questions solved, revealed solutions, and streaks. First-try accuracy counts answers you get right on the first check without opening a hint. A revealed solution counts as a worked question. Skipping a question before checking or revealing it leaves your stats as they were.

@@ -13,7 +13,8 @@
   --math-paper: #edf3ec;
   --grid: #dce8df;
   --graph-steps: #9a582d;
-  --danger: #a03133;
+  --retry-ink: #714918;
+  --retry-paper: #faf1df;
   --shadow: 0 2px 2px #203e2a05, 0 12px 36px #203e2a08;
   --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --serif: Georgia, 'Times New Roman', serif;
@@ -34,7 +35,8 @@
     --math-paper: #22362a;
     --grid: #2d4535;
     --graph-steps: #f0b189;
-    --danger: #f4b7b4;
+    --retry-ink: #ffd69a;
+    --retry-paper: #382d21;
     --shadow: none;
   }
 }
@@ -391,10 +393,54 @@ summary:focus-visible, .table-scroll:focus-visible {
 .choice input { accent-color: var(--accent); }
 .choice-letter { color: var(--muted); font-size: .875rem; font-weight: 670; }
 
-.feedback { margin: .75rem 0 0; font-weight: 650; }
-.feedback:empty { margin: 0; }
-.feedback[data-kind='error'] { color: var(--danger); }
-.feedback[data-kind='success'] { color: var(--accent); }
+.feedback[data-kind] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: .65rem;
+  margin-top: .85rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--page);
+}
+.feedback-icon { display: none; }
+.feedback[data-kind] .feedback-icon {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: .08rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 700 .85rem/1 var(--sans);
+}
+.feedback-icon::before { content: 'i'; }
+#feedback-detail:not(:empty) { display: block; margin-top: .1rem; color: var(--ink); }
+.feedback[data-kind='retry'] {
+  background: var(--retry-paper);
+  color: var(--retry-ink);
+  border-inline-start-color: currentColor;
+}
+.feedback[data-kind='retry'] .feedback-icon::before { content: '↻'; }
+.feedback[data-kind='success'] {
+  background: var(--soft);
+  color: var(--accent);
+  border-inline-start-color: currentColor;
+}
+.feedback[data-kind='success'] .feedback-icon::before { content: '✓'; }
+#answer-area[data-result='correct'] .answer-field input,
+#answer-area[data-result='correct'] .choice:has(:checked) {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feedback[data-kind='success'] .feedback-icon { animation: confirm-answer 160ms ease-out; }
+}
+@keyframes confirm-answer {
+  from { opacity: .4; transform: scale(.85); }
+  to { opacity: 1; transform: scale(1); }
+}
 
 .help-panel {
   margin: 0 0 1.15rem;

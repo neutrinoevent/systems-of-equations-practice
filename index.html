@@ -93,13 +93,20 @@
           <form id="answer-form" novalidate>
             <div id="answer-area"></div>
             <p id="answer-guide" class="answer-guide" hidden></p>
-            <p id="feedback" class="feedback" role="status"></p>
+            <div id="feedback" class="feedback" role="status">
+              <span class="feedback-icon" aria-hidden="true"></span>
+              <div>
+                <strong id="feedback-title"></strong>
+                <span id="feedback-detail"></span>
+              </div>
+            </div>
             <section id="solution-panel" class="help-panel solution-panel" aria-labelledby="solution-heading" hidden>
               <h3 id="solution-heading">Worked solution</h3>
               <ol id="solution-steps"></ol>
             </section>
             <div class="question-actions">
               <button id="primary-action" class="button primary" type="submit">Check answer</button>
+              <button id="similar-action" class="button secondary" type="button" hidden>Try a similar question</button>
               <button id="hint-action" class="button secondary" type="button" aria-controls="hint-panel" aria-expanded="false">Hint</button>
               <button id="reveal-action" class="button quiet" type="button" aria-controls="solution-panel">Show solution</button>
               <button id="skip-action" class="button quiet skip" type="button">Skip</button>
