@@ -1,10 +1,10 @@
 # SAT Math Trainer
 
-An offline browser trainer by **Alexander Nichols, Old Dominion University**. Practice algebra foundations, systems of equations, and linear relationships through generated problems, hints, and worked solutions.
+An offline browser trainer by **Alexander Nichols, Old Dominion University**. Practice algebra foundations, systems of equations, linear relationships, and quadratics through generated problems, hints, and worked solutions.
 
 ## Start practicing on Windows or macOS
 
-1. If you have access to this GitHub repository, select **Code**, then **Download ZIP**. If you received a ZIP from your instructor, use that file.
+1. On GitHub, select **Code**, then **Download ZIP**. If you received a ZIP from your instructor, use that file.
 2. Extract the entire ZIP and open the extracted folder in File Explorer or Finder. Keep `index.html` and the `src` folder together.
 3. Double-click `index.html` to open it in a current version of Chrome, Edge, Firefox, or Safari.
 
@@ -42,6 +42,9 @@ Open [the trainer in your browser](http://127.0.0.1:8000). Keep the terminal ope
 | Slope from graphs and tables | Calculate rise over run from plotted points and tables, including negative and fractional slopes. |
 | Interpret linear models | Explain the starting value and rate of change with units, then use the model to solve for an input. |
 | Solve linear inequalities | Isolate the variable, including cases where dividing by a negative reverses the inequality. |
+| Factor quadratics | Recognize which product expands to the same quadratic expression. |
+| Solve quadratic equations | Use the zero-product property to find the larger or smaller root, including fractional roots. |
+| Find a quadratic’s vertex | Distinguish the input at the vertex from the minimum or maximum value of the function. |
 
 - Choose a skill or **Mixed practice**. Start with **Foundations**, then try **Standard** and **Stretch**.
 - Open **Learn** for a worked example of each method. In **Practice**, use **Hint** to get a starting point and **Show solution** to see the full reasoning.
@@ -50,7 +53,7 @@ Open [the trainer in your browser](http://127.0.0.1:8000). Keep the terminal ope
 - **Progress** tracks questions worked, questions solved, revealed solutions, and streaks. First-try accuracy counts answers you get right on the first check without opening a hint. A revealed solution counts as a worked question. Skipping a question before checking or revealing it leaves your stats as they were.
 - Progress stays in your browser profile. If the browser blocks local storage, you can still practice and track progress until you close or reload the page.
 
-The practice topics draw on [College Board’s SAT Algebra domain](https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/algebra).
+The exercises are generated for this trainer. The topic selection draws on College Board’s [SAT Algebra](https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/algebra) and [Advanced Math](https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced) outlines.
 
 ## Development
 
@@ -60,7 +63,7 @@ The app uses plain HTML, CSS, and JavaScript. Open `index.html` to run it. With 
 node --test
 ```
 
-The tests independently check 7,500 seeded generated problems across ten skills and three levels.
+The tests independently check 9,750 seeded generated problems across thirteen skills and three levels.
 
 To add a skill, implement its generator under `src/generators/` and register it in `src/generators/index.js`. Generators take a random-number function and a level index and return a prompt, supporting material such as equations or a table, an answer, a hint, and worked steps. Add the companion worked example in `src/lessons.js` and load any new generator script in `index.html` before the registry. The topic menu, mixed practice, and progress table use the registry.
 

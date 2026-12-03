@@ -11,6 +11,9 @@
     { id: 'slope', group: 'Linear relationships', title: 'Slope from graphs and tables', generate: SATMath.slope },
     { id: 'linear-models', group: 'Linear relationships', title: 'Interpret linear models', generate: SATMath.linearModels },
     { id: 'inequalities', group: 'Linear relationships', title: 'Solve linear inequalities', generate: SATMath.inequalities },
+    { id: 'factor-quadratics', group: 'Quadratics', title: 'Factor quadratics', generate: SATMath.factorQuadratics },
+    { id: 'solve-quadratics', group: 'Quadratics', title: 'Solve quadratic equations', generate: SATMath.solveQuadratics },
+    { id: 'quadratic-vertex', group: 'Quadratics', title: 'Find a quadratic’s vertex', generate: SATMath.quadraticVertex },
   ];
 
   function generate(scope, level, rng = Math.random) {

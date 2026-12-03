@@ -7,6 +7,7 @@ require('../src/generators/foundations.js');
 require('../src/generators/systems.js');
 require('../src/generators/word-problems.js');
 require('../src/generators/linear-relationships.js');
+require('../src/generators/quadratics.js');
 require('../src/generators/index.js');
 
 const { generate, levels, skills, check } = globalThis.SATMath;
@@ -50,6 +51,22 @@ function equationDifference(line, bindings) {
   return total - evaluate(right, bindings);
 }
 
+function quadraticAt(expression, variable, value) {
+  const bindings = { [variable]: value };
+  const product = expression.match(/^\((.+)\)\((.+)\)$/);
+  if (product) return evaluate(product[1], bindings) * evaluate(product[2], bindings);
+
+  const vertexForm = expression.match(/^(.*?)\((.+)\)²(.*)$/);
+  if (vertexForm) {
+    const [, multiplier, squared, constant] = vertexForm;
+    const coefficient = multiplier === '' ? 1 : multiplier === '−' ? -1 : Number(multiplier.replace('−', '-'));
+    return coefficient * evaluate(squared, bindings) ** 2 + evaluate(constant, bindings);
+  }
+
+  const square = variable === 'q' ? 'r' : 'q';
+  return evaluate(expression.replace(`${variable}²`, square), { ...bindings, [square]: value * value });
+}
+
 for (const skill of skills) {
   test(`${skill.title} generates valid, varied problems at every level`, () => {
     for (const level of levels.keys()) {
@@ -60,6 +77,41 @@ for (const skill of skills) {
         const { answer, equations, context, graph, table, prompt } = problem;
         variants.add(JSON.stringify([equations, context, graph, table]));
         assert.ok(problem.hint && problem.steps.length >= 2);
+        if (skill.id === 'factor-quadratics') {
+          const expression = equations[0];
+          const variable = expression.match(/[a-z]/)[0];
+          const matches = answer.choices.filter(choice => [-1, 0, 1].every(value =>
+            quadraticAt(expression, variable, value) === quadraticAt(choice, variable, value),
+          ));
+          assert.deepEqual(matches, [answer.value]);
+          assert.equal(new Set(answer.choices).size, 4);
+          assert.deepEqual(check(answer, [answer.value]), { correct: true });
+          continue;
+        }
+        if (skill.id === 'solve-quadratics') {
+          const [left, right] = equations[0].split(' = ');
+          const variable = left.match(/[a-z]/)[0];
+          const at = value => quadraticAt(left, variable, value) - evaluate(right, {});
+          const root = numeric(answer.values[0]);
+          assert.ok(Math.abs(at(root)) < 1e-9);
+          const axis = (at(-1) - at(1)) / (2 * (at(-1) + at(1) - 2 * at(0)));
+          assert.equal(root > axis, prompt.includes('larger'));
+          assert.deepEqual(check(answer, answer.values), { correct: true });
+          continue;
+        }
+        if (skill.id === 'quadratic-vertex') {
+          const [name, expression] = equations[0].split(' = ');
+          const variable = name.match(/\(([a-z])\)/)[1];
+          const at = value => quadraticAt(expression, variable, value);
+          const curvature = at(1) + at(-1) - 2 * at(0);
+          const axis = (at(-1) - at(1)) / (2 * curvature);
+          assert.equal(curvature > 0, prompt.includes('minimum'));
+          const expected = level === 2 ? at(axis) : axis;
+          assert.ok(Math.abs(numeric(answer.values[0]) - expected) < 1e-9);
+          assert.ok(Math.abs(at(axis + 1) - at(axis - 1)) < 1e-9);
+          assert.deepEqual(check(answer, answer.values), { correct: true });
+          continue;
+        }
         if (skill.id === 'slope') {
           const [first, ...otherPoints] = graph?.points ?? table.rows;
           for (const [x, y] of otherPoints) {

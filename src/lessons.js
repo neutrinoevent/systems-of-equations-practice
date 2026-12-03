@@ -50,5 +50,20 @@
       example: ['−3n + 5 ≤ 14', '−3n ≤ 9', 'n ≥ −3'],
       takeaway: 'Dividing by −3 reverses ≤ to ≥. Now n = −3 and every larger value satisfy the original inequality.',
     },
+    'factor-quadratics': {
+      idea: 'Use the leading, middle, and constant terms to identify the factors. For a leading coefficient of 1, the two constants in the factors add to the middle coefficient and multiply to the constant.',
+      example: ['q² − 2q − 15', '(q − 5)(q + 3)'],
+      takeaway: 'The numbers −5 and 3 have sum −2 and product −15. Distribute the factors to check all three terms.',
+    },
+    'solve-quadratics': {
+      idea: 'Set the equation equal to zero and factor. If a product is zero, at least one factor is zero.',
+      example: ['2r² − 5r − 3 = 0', '(2r + 1)(r − 3) = 0', 'r = −1/2 or r = 3'],
+      takeaway: 'Solve the two linear equations 2r + 1 = 0 and r − 3 = 0. If the prompt asks for the larger solution, enter 3.',
+    },
+    'quadratic-vertex': {
+      idea: 'Vertex form shows where the squared term equals zero. At that input the function reaches its minimum if the leading coefficient is positive or its maximum if it is negative.',
+      example: ['f(t) = −2(t − 3)² + 8', 'Vertex at t = 3', 'Maximum value f(3) = 8'],
+      takeaway: 'The input at the vertex is 3 and the function value there is 8. Pay attention to which one the question asks for.',
+    },
   };
 })();
